@@ -74,13 +74,17 @@ function EncounterForm({
   )
   const [description, setDescription] = useState(encounter?.description ?? '')
   const [creatures, setCreatures] = useState<EncounterCreature[]>(
-    encounter?.creatures?.map((c) => ({ ...c })) ?? [],
+    Array.isArray(encounter?.creatures)
+      ? encounter.creatures.map((c) => ({ ...c, quantity: Number(c.quantity) || 1 }))
+      : [],
   )
   const [rulesNotes, setRulesNotes] = useState(encounter?.rulesNotes ?? '')
   const [importantDcs, setImportantDcs] = useState(encounter?.importantDcs ?? '')
   const [treasures, setTreasures] = useState(encounter?.treasures ?? '')
   const [bookLinks, setBookLinks] = useState<BookLink[]>(
-    encounter?.bookLinks?.map((item) => ({ ...item })) ?? [],
+    Array.isArray(encounter?.bookLinks)
+      ? encounter.bookLinks.map((item) => ({ ...item }))
+      : [],
   )
   const [saveState, setSaveState] = useState<SaveState>('idle')
   const [error, setError] = useState<string | null>(null)
@@ -602,12 +606,20 @@ export function EncountersTab({ campaignId, chapterId }: EncountersTabProps) {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {encounters.map((encounter) => {
-            const statusMeta = ENCOUNTER_STATUS_META[encounter.status]
-            const totalEnemies = encounter.creatures.reduce(
-              (sum, c) => sum + c.quantity,
+            const statusMeta =
+              ENCOUNTER_STATUS_META[encounter.status] ??
+              ENCOUNTER_STATUS_META.preparado
+            const creatures = Array.isArray(encounter.creatures)
+              ? encounter.creatures
+              : []
+            const bookLinks = Array.isArray(encounter.bookLinks)
+              ? encounter.bookLinks
+              : []
+            const totalEnemies = creatures.reduce(
+              (sum, c) => sum + (Number(c?.quantity) || 0),
               0,
             )
-            const linksCount = encounter.bookLinks?.length ?? 0
+            const linksCount = bookLinks.length
 
             return (
               <button
@@ -652,22 +664,22 @@ export function EncountersTab({ campaignId, chapterId }: EncountersTabProps) {
                     )}
                   </div>
 
-                  {encounter.creatures.length > 0 && (
+                  {creatures.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
-                      {encounter.creatures.slice(0, 4).map((creature) => (
+                      {creatures.slice(0, 4).map((creature, idx) => (
                         <span
-                          key={creature.id}
+                          key={creature.id ?? `creature-${idx}`}
                           className="rounded-md border border-[#2a2438] bg-[#0b0a10] px-2 py-0.5 text-[11px] text-[#c5bed9]"
                         >
                           <strong className="text-[#f3f1f8]">
-                            {creature.quantity}×
+                            {Number(creature.quantity) || 1}×
                           </strong>{' '}
                           {creature.name}
                         </span>
                       ))}
-                      {encounter.creatures.length > 4 && (
+                      {creatures.length > 4 && (
                         <span className="rounded-md bg-[#0b0a10] px-2 py-0.5 text-[11px] text-[#a199b5]">
-                          +{encounter.creatures.length - 4}
+                          +{creatures.length - 4}
                         </span>
                       )}
                     </div>
@@ -687,7 +699,7 @@ export function EncountersTab({ campaignId, chapterId }: EncountersTabProps) {
                     </span>
                   )}
                   {linksCount > 0 &&
-                    encounter.bookLinks?.map((link) => {
+                    bookLinks.map((link) => {
                       const available = bookTitleMap.has(link.bookId)
                       const text =
                         link.label ||

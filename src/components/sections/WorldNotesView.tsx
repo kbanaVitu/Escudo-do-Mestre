@@ -32,7 +32,9 @@ function WorldNoteForm({ campaignId, note, onClose }: WorldNoteFormProps) {
     note?.category ?? 'base',
   )
   const [content, setContent] = useState(note?.content ?? '')
-  const [tagsText, setTagsText] = useState(note?.tags.join(', ') ?? '')
+  const [tagsText, setTagsText] = useState(
+    Array.isArray(note?.tags) ? note.tags.join(', ') : '',
+  )
   const [pinned, setPinned] = useState(Boolean(note?.pinned))
   const [imageDraft, setImageDraft] = useState<ImageDraft>({
     mediaId: note?.coverMediaId,
@@ -387,7 +389,10 @@ export function WorldNotesView({ campaignId, onBack }: WorldNotesViewProps) {
       ) : (
         <div className="grid gap-5 md:grid-cols-2">
           {filteredNotes.map((note) => {
-            const catMeta = WORLD_NOTE_CATEGORY_META[note.category]
+            const catMeta =
+              WORLD_NOTE_CATEGORY_META[note.category] ??
+              WORLD_NOTE_CATEGORY_META.other
+            const safeTags = Array.isArray(note.tags) ? note.tags : []
             const hasImage = Boolean(note.coverMediaId || note.coverUrl)
             return (
               <button
@@ -433,9 +438,9 @@ export function WorldNotesView({ campaignId, onBack }: WorldNotesViewProps) {
                     {note.content || 'Nota vazia.'}
                   </p>
 
-                  {note.tags.length > 0 && (
+                  {safeTags.length > 0 && (
                     <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
-                      {note.tags.map((tag) => (
+                      {safeTags.map((tag) => (
                         <span
                           key={tag}
                           className="rounded bg-[#0b0a10] px-2 py-0.5 text-[11px] text-[#a199b5]"

@@ -59,7 +59,9 @@ function MissionForm({
   const [readAloud, setReadAloud] = useState(mission?.readAloud ?? '')
   const [outcomes, setOutcomes] = useState(mission?.outcomes ?? '')
   const [bookLinks, setBookLinks] = useState<BookLink[]>(
-    mission?.bookLinks?.map((item) => ({ ...item })) ?? [],
+    Array.isArray(mission?.bookLinks)
+      ? mission.bookLinks.map((item) => ({ ...item }))
+      : [],
   )
   const [saveState, setSaveState] = useState<SaveState>('idle')
   const [error, setError] = useState<string | null>(null)
@@ -391,7 +393,7 @@ export function MissionsTab({ campaignId, chapterId }: MissionsTabProps) {
     const orderA = a.order ?? Number.MAX_SAFE_INTEGER
     const orderB = b.order ?? Number.MAX_SAFE_INTEGER
     if (orderA !== orderB) return orderA - orderB
-    return a.createdAt.localeCompare(b.createdAt)
+    return (a.createdAt ?? '').localeCompare(b.createdAt ?? '')
   })
 
   async function toggleCompleted(mission: Mission) {
@@ -480,7 +482,10 @@ export function MissionsTab({ campaignId, chapterId }: MissionsTabProps) {
         <div className="grid gap-4 md:grid-cols-2">
           {missions.map((mission, index) => {
             const isDone = mission.status === 'concluida'
-            const linksCount = mission.bookLinks?.length ?? 0
+            const safeBookLinks = Array.isArray(mission.bookLinks)
+              ? mission.bookLinks
+              : []
+            const linksCount = safeBookLinks.length
             return (
               <article
                 key={mission.id}
@@ -587,7 +592,7 @@ export function MissionsTab({ campaignId, chapterId }: MissionsTabProps) {
                       </span>
                     )}
                     {linksCount > 0 &&
-                      mission.bookLinks?.map((link) => {
+                      safeBookLinks.map((link) => {
                         const available = bookTitleMap.has(link.bookId)
                         const text =
                           link.label ||

@@ -79,18 +79,22 @@ export function CampaignDashboard({
     [],
   )
 
-  const activeTrackersCount = trackers.filter(
+  const safeTrackers = Array.isArray(trackers) ? trackers : []
+  const activeTrackersCount = safeTrackers.filter(
     (tracker) => tracker.status !== 'arquivado' && tracker.status !== 'concluido',
   ).length
 
-  const totalTrackerItems = trackers.reduce(
-    (acc, tracker) => acc + (tracker.items?.length ?? 0),
+  const totalTrackerItems = safeTrackers.reduce(
+    (acc, tracker) =>
+      acc + (Array.isArray(tracker.items) ? tracker.items.length : 0),
     0,
   )
-  const completedTrackerItems = trackers.reduce(
+  const completedTrackerItems = safeTrackers.reduce(
     (acc, tracker) =>
       acc +
-      (tracker.items?.filter((item) => item.status === 'concluido').length ?? 0),
+      (Array.isArray(tracker.items)
+        ? tracker.items.filter((item) => item.status === 'concluido').length
+        : 0),
     0,
   )
 
@@ -323,7 +327,9 @@ export function CampaignDashboard({
         ) : (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {chapters.map((chapter) => {
-              const statusMeta = CHAPTER_STATUS_META[chapter.status]
+              const statusMeta =
+                CHAPTER_STATUS_META[chapter.status] ??
+                CHAPTER_STATUS_META.planejado
               return (
                 <article
                   key={chapter.id}

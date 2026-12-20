@@ -166,7 +166,7 @@ export function GlobalSearchModal({
         title: e.title,
         subtitle: chapterTitleMap.get(e.chapterId) ?? e.difficulty ?? 'Combate',
         searchText: normalize(
-          `${e.title} ${e.difficulty ?? ''} ${e.description} ${e.creatures.map((cr) => cr.name).join(' ')}`,
+          `${e.title ?? ''} ${e.difficulty ?? ''} ${e.description ?? ''} ${(Array.isArray(e.creatures) ? e.creatures : []).map((cr) => cr?.name ?? '').join(' ')}`,
         ),
         icon: Swords,
         target: { type: 'encounter', id: e.id, chapterId: e.chapterId },
@@ -224,7 +224,7 @@ export function GlobalSearchModal({
         title: t.title,
         subtitle: t.description || 'Rastreador da campanha',
         searchText: normalize(
-          `${t.title} ${t.description} ${(t.items ?? []).map((i) => `${i.name} ${i.note ?? ''}`).join(' ')}`,
+          `${t.title ?? ''} ${t.description ?? ''} ${(Array.isArray(t.items) ? t.items : []).map((i) => `${i?.name ?? ''} ${i?.note ?? ''}`).join(' ')}`,
         ),
         icon: Compass,
         target: { type: 'tracker', id: t.id },
@@ -232,12 +232,13 @@ export function GlobalSearchModal({
     }
 
     for (const w of campaignData.worldNotes) {
+      const safeTags = Array.isArray(w.tags) ? w.tags : []
       items.push({
         key: `world-${w.id}`,
         categoryLabel: 'Mundo & Base',
         title: w.title,
-        subtitle: w.tags.map((tag) => `#${tag}`).join(' ') || 'Nota de mundo',
-        searchText: normalize(`${w.title} ${w.content} ${w.tags.join(' ')}`),
+        subtitle: safeTags.map((tag) => `#${tag}`).join(' ') || 'Nota de mundo',
+        searchText: normalize(`${w.title ?? ''} ${w.content ?? ''} ${safeTags.join(' ')}`),
         icon: BookOpen,
         target: { type: 'world', id: w.id },
       })

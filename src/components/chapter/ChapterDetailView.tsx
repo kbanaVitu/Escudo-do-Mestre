@@ -12,6 +12,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { CHAPTER_STATUS_META } from '../../constants/labels'
 import { db } from '../../db/database'
 import type { Chapter, ChapterStatus } from '../../types/campaign'
+import { ErrorBoundary } from '../common/ErrorBoundary'
 import { GradientFallback } from '../common/GradientFallback'
 import { MediaImage } from '../common/MediaImage'
 import { type SaveState, SaveStatusBadge } from '../common/SaveStatusBadge'
@@ -246,24 +247,31 @@ export function ChapterDetailView({
 
       {/* Conteúdo da aba ativa */}
       <section aria-live="polite">
-        {activeTab === 'missions' && (
-          <MissionsTab campaignId={chapter.campaignId} chapterId={chapter.id} />
-        )}
-        {activeTab === 'locations' && (
-          <LocationsTab campaignId={chapter.campaignId} chapterId={chapter.id} />
-        )}
-        {activeTab === 'encounters' && (
-          <EncountersTab
-            campaignId={chapter.campaignId}
-            chapterId={chapter.id}
-          />
-        )}
-        {activeTab === 'sessions' && (
-          <SessionLogsTab
-            campaignId={chapter.campaignId}
-            chapterId={chapter.id}
-          />
-        )}
+        <ErrorBoundary
+          key={`${chapter.id}-${activeTab}`}
+          title="Erro ao exibir esta aba do capítulo"
+          onBack={onBack}
+          backLabel="Voltar ao Dashboard"
+        >
+          {activeTab === 'missions' && (
+            <MissionsTab campaignId={chapter.campaignId} chapterId={chapter.id} />
+          )}
+          {activeTab === 'locations' && (
+            <LocationsTab campaignId={chapter.campaignId} chapterId={chapter.id} />
+          )}
+          {activeTab === 'encounters' && (
+            <EncountersTab
+              campaignId={chapter.campaignId}
+              chapterId={chapter.id}
+            />
+          )}
+          {activeTab === 'sessions' && (
+            <SessionLogsTab
+              campaignId={chapter.campaignId}
+              chapterId={chapter.id}
+            />
+          )}
+        </ErrorBoundary>
       </section>
     </div>
   )

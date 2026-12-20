@@ -337,7 +337,7 @@ export function TrackersView({ campaignId, onBack }: TrackersViewProps) {
   }
 
   async function handleSaveItem(tracker: Tracker, nextItem: TrackerItem) {
-    const currentItems = tracker.items ?? []
+    const currentItems = Array.isArray(tracker.items) ? tracker.items : []
     const exists = currentItems.some((item) => item.id === nextItem.id)
     const nextItems = exists
       ? currentItems.map((item) => (item.id === nextItem.id ? nextItem : item))
@@ -347,7 +347,9 @@ export function TrackersView({ campaignId, onBack }: TrackersViewProps) {
   }
 
   async function handleDeleteItem(tracker: Tracker, itemId: string) {
-    const nextItems = (tracker.items ?? []).filter((item) => item.id !== itemId)
+    const nextItems = (Array.isArray(tracker.items) ? tracker.items : []).filter(
+      (item) => item.id !== itemId,
+    )
     await updateTrackerItems(tracker, nextItems)
   }
 
@@ -356,8 +358,8 @@ export function TrackersView({ campaignId, onBack }: TrackersViewProps) {
     itemId: string,
     status: TrackerItemStatus,
   ) {
-    const nextItems = (tracker.items ?? []).map((item) =>
-      item.id === itemId ? { ...item, status } : item,
+    const nextItems = (Array.isArray(tracker.items) ? tracker.items : []).map(
+      (item) => (item.id === itemId ? { ...item, status } : item),
     )
     await updateTrackerItems(tracker, nextItems)
   }
@@ -432,7 +434,7 @@ export function TrackersView({ campaignId, onBack }: TrackersViewProps) {
       ) : (
         <div className="space-y-5">
           {trackers.map((tracker) => {
-            const items = tracker.items ?? []
+            const items = Array.isArray(tracker.items) ? tracker.items : []
             const completedCount = items.filter(
               (item) => item.status === 'concluido',
             ).length
@@ -523,7 +525,9 @@ export function TrackersView({ campaignId, onBack }: TrackersViewProps) {
                 ) : (
                   <ul className="divide-y divide-[#2a2438]">
                     {items.map((item) => {
-                      const statusMeta = TRACKER_ITEM_STATUS_META[item.status]
+                      const statusMeta =
+                        TRACKER_ITEM_STATUS_META[item.status] ??
+                        TRACKER_ITEM_STATUS_META.pendente
                       return (
                         <li
                           key={item.id}

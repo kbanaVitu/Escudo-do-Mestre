@@ -8,6 +8,7 @@ import {
   ChapterDetailView,
   type ChapterTabId,
 } from './components/chapter/ChapterDetailView'
+import { ErrorBoundary } from './components/common/ErrorBoundary'
 import {
   CampaignDashboard,
   type DashboardSection,
@@ -331,6 +332,12 @@ export function App() {
               isSplitOpen ? '' : 'mx-auto max-w-7xl'
             }`}
           >
+            <ErrorBoundary
+              key={`${activeCampaign?.id ?? 'none'}-${route.view}`}
+              title="Erro ao exibir esta seção"
+              onBack={goHome}
+              backLabel="Voltar ao Dashboard"
+            >
             {!activeCampaign ? (
               <section className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#2a2438] bg-[#14121d] px-6 py-20 text-center">
                 <div
@@ -401,21 +408,29 @@ export function App() {
                 }
               />
             )}
+            </ErrorBoundary>
           </main>
 
           {readerState && (
-            <PdfReaderPanel
-              bookId={readerState.bookId}
-              initialPage={readerState.page}
-              jumpNonce={readerState.jumpNonce}
-              isExpanded={readerState.expanded}
-              onToggleExpand={() =>
-                setReaderState((prev) =>
-                  prev ? { ...prev, expanded: !prev.expanded } : null,
-                )
-              }
-              onClose={() => setReaderState(null)}
-            />
+            <ErrorBoundary
+              key={readerState.bookId}
+              title="Erro no leitor de PDF"
+              onBack={() => setReaderState(null)}
+              backLabel="Fechar leitor"
+            >
+              <PdfReaderPanel
+                bookId={readerState.bookId}
+                initialPage={readerState.page}
+                jumpNonce={readerState.jumpNonce}
+                isExpanded={readerState.expanded}
+                onToggleExpand={() =>
+                  setReaderState((prev) =>
+                    prev ? { ...prev, expanded: !prev.expanded } : null,
+                  )
+                }
+                onClose={() => setReaderState(null)}
+              />
+            </ErrorBoundary>
           )}
         </div>
 
