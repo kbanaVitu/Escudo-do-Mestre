@@ -220,7 +220,7 @@ export function QuickNotesDrawer({
         onClick={() => setIsOpen(true)}
         aria-label="Abrir notas rápidas da sessão"
         title="Notas rápidas da sessão"
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[#14121d]/95 px-4 py-2.5 text-sm font-medium text-[#f3f1f8] shadow-xl shadow-black/60 backdrop-blur-md transition-all hover:bg-[#1c1829] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+        className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[#14121d]/95 px-4 py-2.5 text-sm font-medium text-[#f3f1f8] shadow-xl shadow-black/60 backdrop-blur-md transition-all hover:bg-[#1c1829] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         style={{
           boxShadow:
             '0 12px 30px -12px rgba(0,0,0,0.8), 0 0 0 1px var(--accent-soft)',
@@ -244,7 +244,7 @@ export function QuickNotesDrawer({
       {/* Gaveta lateral */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex justify-start bg-black/55 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-label="Notas rápidas da sessão"
@@ -254,7 +254,7 @@ export function QuickNotesDrawer({
             }
           }}
         >
-          <aside className="flex h-full w-full max-w-md flex-col border-l border-[#2a2438] bg-[#14121d] shadow-2xl shadow-black/80">
+          <aside className="flex h-full w-full max-w-md flex-col border-r border-[#2a2438] bg-[#14121d] shadow-2xl shadow-black/80">
             <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#2a2438] px-5 py-4">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
